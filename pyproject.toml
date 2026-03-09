@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sag"
-version = "1.0.1"
+version = "1.0.2"
 description = "SAG - Simple Activity Logger / Blog CLI"
 authors = [
     {name = "Tom"},
@@ -12,7 +12,9 @@ authors = [
 ]
 readme = "README.md"
 requires-python = ">=3.8"
-dependencies = []
+dependencies = [
+    "jinja2>=3.0",
+]
 
 [project.optional-dependencies]
 dev = [

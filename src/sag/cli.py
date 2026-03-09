@@ -22,36 +22,75 @@ import tarfile
 from datetime import datetime
 from pathlib import Path
 
+from jinja2 import Environment, FileSystemLoader, Template
+
 BLOG_DIR = Path("/home/tom/blog")
+PACKAGE_DIR = Path(__file__).parent
+TEMPLATES_DIR = PACKAGE_DIR / "templates"
+
+# Initialize Jinja2 environment
+jinja_env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 
 
-def get_template(date_str: str, created_date: str = None) -> str:
-    """Generate blog post template."""
+def get_template(date_str: str, created_date: str = None, **kwargs) -> str:
+    """Generate blog post template using Jinja2."""
     if created_date is None:
         created_date = datetime.now().strftime("%a %b %d %H:%M:%S %Z %Y")
-    return f"""# Blog {date_str}
+    
+    # Default empty lists for sections
+    context = {
+        "date_str": date_str,
+        "created_date": created_date,
+        "wczoraj": [],
+        "dzis": [],
+        "zrobione": [],
+        "jutro": [],
+        "plany": [],
+        "zdrowie": [],
+    }
+    context.update(kwargs)
+    
+    try:
+        template = jinja_env.get_template("post.md")
+        return template.render(**context)
+    except Exception:
+        # Fallback to inline template if file template not found
+        fallback_template = """# Blog {{ date_str }}
 
-- {created_date}
+- {{ created_date }}
 
 ## WCZORAJ
-
+{% for item in wczoraj %}
+- {{ item }}{% endfor %}{% if not wczoraj %}
+{% endif %}
 
 ## DZIŚ
-
+{% for item in dzis %}
+- {{ item }}{% endfor %}{% if not dzis %}
+{% endif %}
 
 ## ZROBIONE
-
+{% for item in zrobione %}
+- {{ item }}{% endfor %}{% if not zrobione %}
+{% endif %}
 
 ## JUTRO
-
+{% for item in jutro %}
+- {{ item }}{% endfor %}{% if not jutro %}
+{% endif %}
 
 ## Plany
-
+{% for item in plany %}
+- {{ item }}{% endfor %}{% if not plany %}
+{% endif %}
 
 ## Zdrowie
-
-
+{% for item in zdrowie %}
+- {{ item }}{% endfor %}{% if not zdrowie %}
+{% endif %}
 """
+        template = Template(fallback_template)
+        return template.render(**context)
 
 
 def parse_date_flexible(date_str: str) -> tuple[str, str]:

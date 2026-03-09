@@ -1,5 +1,5 @@
 # goal.yaml - Goal configuration file
-# Generated: 2026-03-09 13:26:20
+# Generated: 2026-03-09 13:27:56
 # Documentation: https://github.com/wronai/goal#configuration
 #
 # This file configures Goal's behavior for:
@@ -20,8 +20,9 @@ project:
 versioning:
   strategy: semver
   files:
+  - VERSION
   - pyproject.toml:version
-  - src/sag/__init__.py:__version__
+  - .venv/lib/python3.13/site-packages/black/__init__.py:__version__
   bump_rules:
     patch: 10
     minor: 50
